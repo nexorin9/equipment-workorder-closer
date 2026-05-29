@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>设备维修回执单</title>
+<style>
+  body { font-family: "SimSun", serif; margin: 40px; }
+  h1 { text-align: center; border-bottom: 2px solid #333; padding-bottom: 10px; }
+  table { width: 100%; border-collapse: collapse; margin: 20px 0; }
+  td, th { border: 1px solid #999; padding: 8px 12px; }
+  th { background: #f0f0f0; width: 120px; }
+  .timeline { margin: 20px 0; }
+  .timeline-item { padding: 5px 0; border-left: 2px solid #999; margin-left: 10px; padding-left: 15px; }
+  .timeline-item:before { content: "•"; margin-left: -20px; margin-right: 10px; }
+  .footer { margin-top: 40px; text-align: right; }
+  .signature { display: flex; justify-content: space-between; margin-top: 60px; }
+  .signature-line { width: 200px; border-top: 1px solid #333; text-align: center; }
+</style>
+</head>
+<body>
+  <h1>设备维修回执单</h1>
+  <table>
+    <tr><th>工单编号</th><td>{{ workorder.id }}</td>
+        <th>创建时间</th><td>{{ workorder.created_at.strftime('%Y-%m-%d %H:%M') }}</td></tr>
+    <tr><th>设备名称</th><td>{{ equipment.name }}</td>
+        <th>设备位置</th><td>{{ equipment.location }}</td></tr>
+    <tr><th>报修科室</th><td>{{ workorder.reporter_dept }}</td>
+        <th>报修人</th><td>{{ workorder.reporter }}</td></tr>
+    <tr><th>故障描述</th><td colspan="3">{{ workorder.description }}</td></tr>
+    <tr><th>负责工程师</th><td>{{ engineer.name if engineer else '待分配' }}</td>
+        <th>工程师电话</th><td>{{ engineer.phone if engineer else '待分配' }}</td></tr>
+    <tr><th>当前状态</th><td colspan="3">{{ workorder.state.value }}</td></tr>
+  </table>
+
+  <h3>处理时间线</h3>
+  <div class="timeline">
+    <div class="timeline-item"><strong>创建</strong> — {{ workorder.created_at.strftime('%Y-%m-%d %H:%M') }}</div>
+    {% if workorder.assigned_engineer_id %}
+    <div class="timeline-item"><strong>已派单</strong> — {{ workorder.updated_at.strftime('%Y-%m-%d %H:%M') }}</div>
+    {% endif %}
+    {% if workorder.completed_at %}
+    <div class="timeline-item"><strong>完工</strong> — {{ workorder.completed_at.strftime('%Y-%m-%d %H:%M') }}</div>
+    {% endif %}
+    {% if workorder.rating %}
+    <div class="timeline-item"><strong>评价</strong> — {{ workorder.rating }}星 {% if workorder.comment %}({{ workorder.comment }}){% endif %}</div>
+    {% endif %}
+  </div>
+
+  {% if workorder.rating %}
+  <h3>评价</h3>
+  <p>评分：{{ "★" * workorder.rating }}{{ "☆" * (5 - workorder.rating) }}</p>
+  {% if workorder.comment %}<p>备注：{{ workorder.comment }}</p>{% endif %}
+  {% endif %}
+
+  <div class="signature">
+    <div><div class="signature-line">报修科室签字</div></div>
+    <div><div class="signature-line">工程师签字</div></div>
+    <div><div class="signature-line">设备科存档</div></div>
+  </div>
+</body>
+</html>
